@@ -1,6 +1,15 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+Changes:
+
+* Fix E721 not being reported when a builtin type is compared with
+  ``type(...)`` on the right-hand side, e.g. ``int == type(obj)``.
+  Issue #1187.
+
 2.15.0 (2026-09-22)
 -------------------
 

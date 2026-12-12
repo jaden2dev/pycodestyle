@@ -95,6 +95,11 @@ REPORT_FORMAT = {
 
 PyCF_ONLY_AST = 1024
 SINGLETONS = frozenset(['False', 'None', 'True'])
+BUILTIN_TYPES = frozenset([
+    'bool', 'bytearray', 'bytes', 'complex', 'dict', 'float', 'frozenset',
+    'int', 'list', 'memoryview', 'object', 'range', 'set', 'slice', 'str',
+    'tuple', 'type',
+])
 KEYWORDS = frozenset(keyword.kwlist + ['print']) - SINGLETONS
 UNARY_OPERATORS = frozenset(['>>', '**', '*', '+', '-'])
 ARITHMETIC_OP = frozenset(['**', '*', '/', '//', '+', '-', '@'])
@@ -1501,12 +1506,19 @@ def comparison_type(logical_line, noqa):
     Okay: if isinstance(obj, int):
     Okay: if type(obj) is int:
     E721: if type(obj) == type(1):
+    E721: if int == type(obj):
     """
     match = COMPARE_TYPE_REGEX.search(logical_line)
     if match and not noqa:
         inst = match.group(1)
         if inst and inst.isidentifier() and inst not in SINGLETONS:
-            return  # Allow comparison for types which are not obvious
+            # ``expected == type(obj)`` is allowed because the type
+            # compared against is not obvious, but a builtin type name
+            # on the left is ``type(obj) == int`` with operands swapped.
+            before = logical_line[:match.start()].rstrip()
+            operand = re.search(r'(?<!\.)\b(\w+)$', before)
+            if not operand or operand.group(1) not in BUILTIN_TYPES:
+                return
         yield (
             match.start(),
             "E721 do not compare types, for exact checks use `is` / `is not`, "

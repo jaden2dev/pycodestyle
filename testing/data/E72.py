@@ -90,3 +90,15 @@ from . import compute_type
 
 if compute_type(foo) == 5:
     pass
+#: E721
+if int == type(res):
+    pass
+#: E721
+if str != type(res):
+    pass
+#: Okay
+if expected == type(res):
+    pass
+#: Okay
+if x.int == type(res):
+    pass
